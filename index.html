@@ -4104,11 +4104,21 @@ function exportHubAllAgentsCSV(){
 .uv-title{text-align:center;font-family:'Syne',sans-serif;font-size:32px;font-weight:800;padding-top:30px;background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .uv-sub{text-align:center;font-size:15px;color:#4b5680;margin-top:8px}
 .uv-filters{position:sticky;top:0;z-index:100;background:#fff;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899,#f59e0b,#10b981) 1;padding:10px 20px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;box-shadow:0 2px 6px rgba(59,130,246,.08)}
+.uv-filters .hf-group{flex:0 0 auto}
+.uv-kpig .hf-lbl{background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;font-size:13px}
+.uv-kpisel{padding:3px;border-radius:11px;background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899,#f59e0b,#10b981);box-shadow:0 3px 10px rgba(139,92,246,.35)}
+.uv-kpisel select{display:block;border:0;border-radius:8px;min-width:270px;font-size:15px;font-weight:800;color:#1e2340;background:linear-gradient(90deg,#e3f2fd,#ede7f6,#fce4ec,#fff8e1);padding:8px 10px}
+.uv-kpisel select option{font-weight:700;background:#fff}
+table.uv-t th.srt{cursor:pointer;user-select:none}
+table.uv-t th.srt:hover{filter:brightness(.93)}
+table.uv-t th.srt .ar{display:block;font-size:11px;color:#6b7399;margin-top:1px}
+table.uv-t th.srt.on .ar{color:#1e2340;font-weight:800}
+.uv-filters .ms-display{height:auto;flex-wrap:wrap;gap:4px;padding:4px 30px 4px 10px;line-height:1.3}
 .uv-filters .hf-lbl{font-size:12px;letter-spacing:.4px}
 .uv-filters .hf-ms{min-height:36px}
 .uv-filters .ms-display{font-size:14px;min-height:34px}
 .uv-filters .ms-ph{font-size:14px}
-.uv-filters .ms-chip{font-size:12px}
+.uv-filters .ms-chip{font-size:12px;max-width:100%}
 .uv-filters .ms-opt{font-size:14px;padding:7px 10px}
 .uv-filters .ms-si input{font-size:14px}
 .uv-filters .ms-all{font-size:12px}
@@ -4161,12 +4171,12 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
 
   <div id="uv-kpi" style="display:none">
     <div class="uv-filters">
-      <div class="hf-group"><div class="hf-lbl">Location</div><div class="ms-wrap hf-ms" id="uk-loc" style="min-width:150px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">RM</div><div class="ms-wrap hf-ms" id="uk-rm" style="min-width:130px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">Date</div><div class="ms-wrap hf-ms" id="uk-date" style="min-width:110px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">Week</div><div class="ms-wrap hf-ms" id="uk-week" style="min-width:110px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">Vintage</div><div class="ms-wrap hf-ms" id="uk-vint" style="min-width:110px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">KPI</div><select class="uv-sel" id="uk-kpi" onchange="uvRender('kpi')"></select></div>
+      <div class="hf-group"><div class="hf-lbl">Location</div><div class="ms-wrap hf-ms" id="uk-loc" style="min-width:260px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">RM</div><div class="ms-wrap hf-ms" id="uk-rm" style="min-width:230px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Date</div><div class="ms-wrap hf-ms" id="uk-date" style="min-width:210px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Week</div><div class="ms-wrap hf-ms" id="uk-week" style="min-width:190px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Vintage</div><div class="ms-wrap hf-ms" id="uk-vint" style="min-width:190px"></div></div>
+      <div class="hf-group uv-kpig"><div class="hf-lbl">KPI</div><div class="uv-kpisel"><select class="uv-sel" id="uk-kpi" onchange="uvRender('kpi')"></select></div></div>
       <button class="hub-reset" onclick="uvReset('kpi')">↺ Reset</button>
       <button class="hub-reset" onclick="uvCSV('kpi')">⬇ CSV</button>
       <span class="uv-lbl" id="uk-info"></span>
@@ -4177,11 +4187,11 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
 
   <div id="uv-br" style="display:none">
     <div class="uv-filters">
-      <div class="hf-group"><div class="hf-lbl">Location</div><select class="uv-sel" id="ub-loc" onchange="uvRender('br')"></select></div>
-      <div class="hf-group"><div class="hf-lbl">RM</div><div class="ms-wrap hf-ms" id="ub-rm" style="min-width:130px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">Date</div><div class="ms-wrap hf-ms" id="ub-date" style="min-width:110px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">Week</div><div class="ms-wrap hf-ms" id="ub-week" style="min-width:110px"></div></div>
-      <div class="hf-group"><div class="hf-lbl">Vintage</div><div class="ms-wrap hf-ms" id="ub-vint" style="min-width:110px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Location</div><div class="ms-wrap hf-ms" id="ub-loc" style="min-width:260px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">RM</div><div class="ms-wrap hf-ms" id="ub-rm" style="min-width:230px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Date</div><div class="ms-wrap hf-ms" id="ub-date" style="min-width:210px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Week</div><div class="ms-wrap hf-ms" id="ub-week" style="min-width:190px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Vintage</div><div class="ms-wrap hf-ms" id="ub-vint" style="min-width:190px"></div></div>
       <button class="hub-reset" onclick="uvReset('br')">↺ Reset</button>
       <button class="hub-reset" onclick="uvCSV('br')">⬇ CSV</button>
       <span class="uv-lbl" id="ub-info"></span>
@@ -4222,8 +4232,8 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
   const VCOL = ['#ec4899','#f59e0b','#3b82f6','#10b981'];
   const E = () => ({n1:0,pr:0,vc:0,eff:0,tt:0,zvc:0,p2:0,tt2:0,eff2:0,sale:0,zs:0});
   const UV = { st:{kpi:{loc:new Set(),rm:new Set(),date:new Set(),week:new Set(),vint:new Set()},
-                   br:{rm:new Set(),date:new Set(),week:new Set(),vint:new Set()}},
-               ms:{}, inited:{}, last:{}, dw:null, smC:{}, cmC:{} };
+                   br:{loc:new Set(),rm:new Set(),date:new Set(),week:new Set(),vint:new Set()}},
+               sort:{di:null,dir:0}, ms:{}, inited:{}, last:{}, dw:null, smC:{}, cmC:{} };
 
   const dlabel = ds => (+ds.slice(8)) + '-' + MON[+ds.slice(5,7)-1];
   const dow = ds => DOW[new Date(ds+'T00:00:00').getDay()];
@@ -4324,14 +4334,16 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
   const rng = arr => { const a = arr.filter(v => v!==null && v!==undefined && !isNaN(v)); return a.length ? [Math.min(...a), Math.max(...a)] : [null,null]; };
   const td = (s, style, title) => '<td'+(s==='–'?' class="uv-na"':'')+(style&&s!=='–'?' style="'+style+'"':'')+(title?' title="'+title+'"':'')+'>'+s+'</td>';
 
-  function headCells(dsList){
+  function headCells(dsList, cols){
     let wi = -1, prevW = null;
     const dw = dateWeek();
     return dsList.map(ds => {
       const w = dw[D.maps.dates.indexOf(ds)];
       if (w !== prevW){ wi++; prevW = w; }
       const c = WKC[wi % WKC.length];
-      return '<th class="hd" title="'+ds+'" style="background:'+solid(c,'33')+';border-bottom:4px solid '+c+'">'+dlabel(ds)+'<small>'+dow(ds)+'</small></th>';
+      const di = cols ? cols[dsList.indexOf(ds)] : null, on = cols && UV.sort.di === di && UV.sort.dir;
+      const ar = cols ? '<span class="ar">'+(on ? (UV.sort.dir<0 ? '▼ high→low' : '▲ low→high') : '⇅ sort')+'</span>' : '';
+      return '<th class="hd'+(cols?' srt'+(on?' on':''):'')+'"'+(cols?' data-di="'+di+'"':'')+' title="'+ds+(cols?' - click to sort branches (high→low, low→high, off)':'')+'" style="background:'+solid(c,'33')+';border-bottom:4px solid '+c+'">'+dlabel(ds)+'<small>'+dow(ds)+'</small>'+ar+'</th>';
     }).join('');
   }
   function stick(el){
@@ -4403,7 +4415,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
     const S = UV.st[which];
     const cols = colDates(S);
     const dsList = cols.map(di => D.maps.dates[di]);
-    const head = headCells(dsList);
+    const head = headCells(dsList, which==='kpi' ? cols : null);
     const span = cols.length + 1;
     const note = (S.date.size||S.week.size) ? '' : ' · showing '+(dsList.length?dsList[0].slice(0,7):'')+' (use Date / Week to change)';
     let html = '', csv = [];
@@ -4411,6 +4423,13 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       const kpi = KPIS[+document.getElementById('uk-kpi').value];
       const agg = aggregate(S, cols, S.loc, r => r[C.loc]);
       const keys = [...agg.keys()].sort((a,b) => (D.maps.locs[a]||'').localeCompare(D.maps.locs[b]||''));
+      if (UV.sort.di != null && UV.sort.dir){
+        const ci = cols.indexOf(UV.sort.di);
+        if (ci >= 0){
+          const vv = new Map(keys.map(k => [k, val(kpi.id, agg.get(k).get(cols[ci]), dsList[ci])]));
+          keys.sort((a,b) => { const x = vv.get(a), y = vv.get(b); if (x==null && y==null) return 0; if (x==null) return 1; if (y==null) return -1; return (x-y)*UV.sort.dir; });
+        }
+      }
       const grid = keys.map(key => cols.map((di,i) => val(kpi.id, agg.get(key).get(di), dsList[i])));
       const sc = cols.map((di,i) => rng(grid.map(g => g[i])));
       html = '<table class="uv-t"><thead><tr><th class="ban" colspan="'+span+'">KPI View</th></tr>'
@@ -4432,11 +4451,11 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       if (!keys.length) html = '<div style="padding:30px;text-align:center;color:#8b93b8;font-size:15px">No data for the selected filters</div>';
       const out = document.getElementById('uk-out'); out.innerHTML = html; stick(out);
     } else {
-      const li = +document.getElementById('ub-loc').value;
-      const locSet = li >= 0 ? new Set([li]) : null;
+      const locSet = S.loc.size ? S.loc : null;
       const agg = aggregate(S, cols, locSet, () => 0);
       const byD = agg.get(0) || new Map();
-      const bname = li >= 0 ? D.maps.locs[li] : 'All Branches';
+      const ln = locSet ? [...locSet].map(i => D.maps.locs[i]).sort() : [];
+      const bname = !ln.length ? 'All Branches' : ln.length <= 3 ? ln.join(' + ') : ln.length+' branches selected (combined)';
       html = '<table class="uv-t"><thead><tr><th class="ban" colspan="'+span+'">Branch View</th></tr>'
            + '<tr><th class="f sel">Branch Selected</th><th class="selv" colspan="'+cols.length+'">'+esc(bname)+'</th></tr>'
            + '<tr><th class="f hd">KPI</th>'+head+'</tr></thead><tbody>';
@@ -4467,24 +4486,31 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       const k = '_'+p+'_'+key;
       return makeMS(p+'-'+id, opts, k, opts.length===1?opts[0]:'select…', () => { S[key] = new Set(FS[k]); render(which); });
     };
-    if (which==='kpi') UV.ms[p+'loc'] = mk('loc', m.locs, 'loc');
+    UV.ms[p+'loc'] = mk('loc', m.locs, 'loc');
     UV.ms[p+'rm']   = mk('rm',   m.rms,   'rm');
     UV.ms[p+'date'] = mk('date', m.dates, 'date');
     UV.ms[p+'week'] = mk('week', m.weeks, 'week');
     UV.ms[p+'vint'] = mk('vint', m.vints, 'vint');
     if (which==='kpi'){
-      document.getElementById('uk-kpi').innerHTML = KPIS.map((k,i)=>'<option value="'+i+'">'+k.lbl+'</option>').join('');
+      document.getElementById('uk-kpi').innerHTML = KPIS.map((k,i)=>'<option value="'+i+'" style="color:'+k.col+'">● '+k.lbl+'</option>').join('');
     } else {
-      const order = m.locs.map((l,i)=>i).sort((a,b)=>m.locs[a].localeCompare(m.locs[b]));
-      document.getElementById('ub-loc').innerHTML = '<option value="-1">All Branches</option>' + order.map(i=>'<option value="'+i+'">'+esc(m.locs[i])+'</option>').join('');
     }
+    if (which==='kpi') document.getElementById('uk-out').addEventListener('click', e => {
+      const th = e.target.closest('th[data-di]'); if (!th) return;
+      const di = +th.getAttribute('data-di');
+      if (UV.sort.di !== di) UV.sort = {di:di, dir:-1};
+      else if (UV.sort.dir === -1) UV.sort.dir = 1;
+      else UV.sort = {di:null, dir:0};
+      render('kpi');
+    });
     UV.inited[which] = true;
   }
 
   window.uvReset = function(which){
     const S = UV.st[which], p = which==='kpi' ? 'uk' : 'ub';
     Object.keys(S).forEach(k => { S[k] = new Set(); FS['_'+p+'_'+k] = new Set(); const w = UV.ms[p+k]; if (w && w.reset) w.reset(); });
-    if (which==='kpi') document.getElementById('uk-kpi').value = '0'; else document.getElementById('ub-loc').value = '-1';
+    if (which==='kpi') document.getElementById('uk-kpi').value = '0'; else {}
+    if (which==='kpi') UV.sort = {di:null, dir:0};
     render(which);
   };
   function showPanel(){
@@ -4529,4 +4555,19 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
 })();
 </script>
 <script id="uv-wm-js">(function(){var w=document.getElementById('uv-wm'),i=document.querySelector('#topbar img');if(w&&i)w.style.backgroundImage="url('"+i.src+"')";})();</script>
+<script id="uv-chip-js">(function(){
+  // show full names on the filter chips (the shared widget clips them to 12 characters) - Unified View only
+  function fix(w){
+    var sel=[].slice.call(w.querySelectorAll('.ms-opt.sel')).map(function(o){var c=o.cloneNode(true);var k=c.querySelector('.chk');if(k)k.remove();return c.textContent.trim();});
+    var chips=[].slice.call(w.querySelectorAll('.ms-display .ms-chip')).filter(function(c){return c.querySelector('.x');});
+    chips.forEach(function(c,i){var l=c.firstChild;if(l&&sel[i]&&l.textContent!==sel[i]){l.textContent=sel[i];}});
+  }
+  function hook(){
+    document.querySelectorAll('#uv-panel .uv-filters .ms-wrap').forEach(function(w){
+      if(w._uvh)return;w._uvh=1;
+      new MutationObserver(function(){fix(w);}).observe(w,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    });
+  }
+  hook();setInterval(hook,1500);
+})();</script>
 <!-- UNIFIED-VIEW-MODULE END -->
