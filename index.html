@@ -4203,6 +4203,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
     <div class="uv-filters">
       <div class="hf-group"><div class="hf-lbl">Location</div><div class="ms-wrap hf-ms" id="ub-loc" style="min-width:260px"></div></div>
       <div class="hf-group"><div class="hf-lbl">RM</div><div class="ms-wrap hf-ms" id="ub-rm" style="min-width:230px"></div></div>
+      <div class="hf-group"><div class="hf-lbl">Manager (L2)</div><div class="ms-wrap hf-ms" id="ub-mgr" style="min-width:230px"></div></div>
       <div class="hf-group"><div class="hf-lbl">Date</div><div class="ms-wrap hf-ms" id="ub-date" style="min-width:210px"></div></div>
       <div class="hf-group"><div class="hf-lbl">Week</div><div class="ms-wrap hf-ms" id="ub-week" style="min-width:190px"></div></div>
       <div class="hf-group"><div class="hf-lbl">Vintage</div><div class="ms-wrap hf-ms" id="ub-vint" style="min-width:190px"></div></div>
@@ -4246,7 +4247,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
   const VCOL = ['#ec4899','#f59e0b','#3b82f6','#10b981'];
   const E = () => ({n1:0,pr:0,vc:0,eff:0,tt:0,zvc:0,p2:0,tt2:0,eff2:0,sale:0,zs:0});
   const UV = { st:{kpi:{loc:new Set(),rm:new Set(),date:new Set(),week:new Set(),vint:new Set()},
-                   br:{loc:new Set(),rm:new Set(),date:new Set(),week:new Set(),vint:new Set()}},
+                   br:{loc:new Set(),rm:new Set(),mgr:new Set(),date:new Set(),week:new Set(),vint:new Set()}},
                sort:{di:null,dir:0}, ms:{}, inited:{}, last:{}, dw:null, smC:{}, cmC:{} };
 
   const dlabel = ds => (+ds.slice(8)) + '-' + MON[+ds.slice(5,7)-1];
@@ -4294,6 +4295,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       const d = r[C.desig]; if (d!==AI && d!==MI) return;
       if (locSet && locSet.size && !locSet.has(r[C.loc])) return;
       if (S.rm.size && !S.rm.has(r[C.rm])) return;
+      if (S.mgr && S.mgr.size && !S.mgr.has(r[C.mgr])) return;
       const key = keyFn(r);
       let byD = res.get(key); if (!byD){ byD = new Map(); res.set(key, byD); }
       let c = byD.get(di); if (!c){ c = E(); byD.set(di, c); }
@@ -4390,6 +4392,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       const di = r[C.date]; if (!colSet.has(di) || r[C.desig]!==AI) return;
       if (locSet && locSet.size && !locSet.has(r[C.loc])) return;
       if (S.rm.size && !S.rm.has(r[C.rm])) return;
+      if (S.mgr && S.mgr.size && !S.mgr.has(r[C.mgr])) return;
       if (S.vint.size && !S.vint.has(r[C.vint])) return;
       const vi = r[C.vint];
       const a = acc[vi] || (acc[vi] = {emps:new Set(), dates:new Set(), pr:0, vc:0, eff:0, tt:0, zvc:0, sale:0, sOK:false, zsBy:new Map()});
@@ -4520,8 +4523,21 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       const k = '_'+p+'_'+key;
       return makeMS(p+'-'+id, opts, k, opts.length===1?opts[0]:'select…', () => { S[key] = new Set(FS[k]); render(which); });
     };
-    UV.ms[p+'loc'] = mk('loc', m.locs, 'loc');
+    function cascadeMgr(){
+      const S2 = UV.st.br; S2.mgr = new Set(); FS['_ub_mgr'] = new Set();
+      const w = UV.ms.ubmgr; if (!w) return;
+      let idx;
+      if (!S2.loc.size) idx = m.mgrs.map((_, i) => i);
+      else { const s = new Set(); S2.loc.forEach(li => ((D.loc_mgr && D.loc_mgr[String(li)]) || []).forEach(mi => s.add(mi))); idx = [...s]; }
+      idx.sort((a, b) => m.mgrs[a].localeCompare(m.mgrs[b]));
+      w.setOpts(idx.map(i => m.mgrs[i]), idx);
+    }
+    UV.cascadeMgr = cascadeMgr;
+    UV.ms[p+'loc'] = which==='br'
+      ? makeMS('ub-loc', m.locs, '_ub_loc', 'select…', () => { S.loc = new Set(FS['_ub_loc']); cascadeMgr(); render('br'); })
+      : mk('loc', m.locs, 'loc');
     UV.ms[p+'rm']   = mk('rm',   m.rms,   'rm');
+    if (which==='br') UV.ms.ubmgr = mk('mgr', m.mgrs, 'mgr');
     UV.ms[p+'date'] = mk('date', m.dates, 'date');
     UV.ms[p+'week'] = mk('week', m.weeks, 'week');
     UV.ms[p+'vint'] = mk('vint', m.vints, 'vint');
@@ -4538,11 +4554,13 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       render('kpi');
     });
     UV.inited[which] = true;
+    if (window.__uvHook) window.__uvHook();
   }
 
   window.uvReset = function(which){
     const S = UV.st[which], p = which==='kpi' ? 'uk' : 'ub';
     Object.keys(S).forEach(k => { S[k] = new Set(); FS['_'+p+'_'+k] = new Set(); const w = UV.ms[p+k]; if (w && w.reset) w.reset(); });
+    if (which==='br' && UV.cascadeMgr) UV.cascadeMgr();
     if (which==='kpi') document.getElementById('uk-kpi').value = '0'; else {}
     if (which==='kpi') UV.sort = {di:null, dir:0};
     render(which);
@@ -4598,10 +4616,15 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
   }
   function hook(){
     document.querySelectorAll('#uv-panel .uv-filters .ms-wrap').forEach(function(w){
-      if(w._uvh)return;w._uvh=1;
+      if(w._uvh||!w.querySelector('.ms-display'))return;w._uvh=1;
+      var si=w.querySelector('.ms-si'); if(si) si.addEventListener('click',function(e){e.stopPropagation();});   // clicking the search box must not close the list
+      var inp=w.querySelector('.ms-si input'); if(inp) inp.addEventListener('input',function(e){   // own filter: also works after the option list is rebuilt (cascade)
+        e.stopImmediatePropagation(); var q=inp.value.toLowerCase();
+        [].forEach.call(w.querySelectorAll('.ms-opt'),function(o){o.style.display=o.textContent.toLowerCase().indexOf(q)>-1?'':'none';});},true);
+      var dp=w.querySelector('.ms-display'); if(dp) dp.addEventListener('click',function(){setTimeout(function(){var i=w.querySelector('.ms-si input'); if(i&&w.querySelector('.ms-dd.open')){i.value='';i.dispatchEvent(new Event('input'));i.focus();}},30);});
       new MutationObserver(function(){fix(w);}).observe(w,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     });
   }
-  hook();setInterval(hook,1500);
+  window.__uvHook=hook;hook();setInterval(hook,1500);
 })();</script>
 <!-- UNIFIED-VIEW-MODULE END -->
