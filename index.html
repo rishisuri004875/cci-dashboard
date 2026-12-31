@@ -4246,7 +4246,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
   </div>
 
   <details class="uv-notes" id="uv-notes" style="display:none"><summary>How each KPI is calculated</summary>
-    <div><b>Low-data days:</b> a day whose L1 present count is below 40% of that month's average day (or a day listed in UV_EXCLUDE_DATES) is treated as an outlier. Only Sale Done is shown for it; every other KPI shows – and is left out of the colour scale, totals and averages.<br>Present = L1 agent with talktime ≥ 900 s (same as the rest of the dashboard). VC Count / Effective Call Count = totals for L1 agents that day. Average VC/Day, Average Effective Call/day = total ÷ Present Count. Average L1 TT = mean talktime of present L1 agents. ZERO VC Agents = present L1 agents with 0 VC; ZERO VC % = ZERO VC Agents ÷ Present Count. L1 on ZERO Sale = L1 agents on that day's roster with no sale so far in that month. Sale Done = ALL fresh sales entered that day in the location, whatever the designation (L1 / L2 / others), counted by the Claimed Location of the Sales dump; each sale carries its agent's latest RM / Manager / Vintage, sales by people who are not on the dashboard roster have no vintage (they are left out when a Vintage filter is on and appear as the 'Not on roster' row in the Vintage-wise summary). Average L2 TT / Effective Call = averages over present L2 (Service Providers Manager) rows. <b>L2 KPI View:</b> one row per L2 manager (the Manager / TL name on the dashboard, plus L2 people who have no L1 team). The L1 KPIs of a row are for the L1 agents whose Manager is that L2 and Sale Done is the sales of that team; Average L2 TT / Average L2 Effective Call are the L2's own talktime and effective calls on the days he / she was present (talktime ≥ 900 s). Sales that cannot be tied to a manager appear in the row 'Sales not mapped to an L2' when Sale Done is selected. Vintage filter applies to L1 only. Vintage-wise summary: counts marked "total" are summed over the selected days, "avg/day" are per-day averages, ratios are recomputed from the totals; L2 KPIs are not vintage-based and are excluded. "–" = no data (sales data starts from the earliest month in the sales dump; Sunday sales are counted in month-to-date but have no day column).</div>
+    <div><b>Low-data days:</b> a day whose L1 present count is below 40% of that month's average day (or a day listed in UV_EXCLUDE_DATES) is treated as an outlier. Only Sale Done is shown for it; every other KPI shows – and is left out of the colour scale, totals and averages.<br>Present = L1 agent with talktime ≥ 900 s (same as the rest of the dashboard). VC Count / Effective Call Count = totals for L1 agents that day. Average VC/Day, Average Effective Call/day = total ÷ Present Count. Average L1 TT = mean talktime of present L1 agents. ZERO VC Agents = present L1 agents with 0 VC; ZERO VC % = ZERO VC Agents ÷ Present Count. L1 on ZERO Sale = L1 agents of the team (on the dashboard, with a row earlier in that month) with no sale so far in that month; an agent who is absent on a day (no row that day) is still counted. Sale Done = ALL fresh sales entered that day in the location, whatever the designation (L1 / L2 / others), counted by the Claimed Location of the Sales dump; each sale carries its agent's latest RM / Manager / Vintage, sales by people who are not on the dashboard roster have no vintage (they are left out when a Vintage filter is on and appear as the 'Not on roster' row in the Vintage-wise summary). Average L2 TT / Effective Call = averages over present L2 (Service Providers Manager) rows. <b>L2 KPI View:</b> one row per L2 manager (the Manager / TL name on the dashboard, plus L2 people who have no L1 team). The L1 KPIs of a row are for the L1 agents whose Manager is that L2 and Sale Done is the sales of that team; Average L2 TT / Average L2 Effective Call are the L2's own talktime and effective calls on the days he / she was present (talktime ≥ 900 s). Sales that cannot be tied to a manager appear in the row 'Sales not mapped to an L2' when Sale Done is selected. Vintage filter applies to L1 only. Vintage-wise summary: counts marked "total" are summed over the selected days, "avg/day" are per-day averages, ratios are recomputed from the totals; L2 KPIs are not vintage-based and are excluded. "–" = no data (sales data starts from the earliest month in the sales dump; Sunday sales are counted in month-to-date but have no day column).</div>
   </details>
 </div>
 
@@ -4319,6 +4319,31 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
 
   let _e2n = null;
   function enameOfEmp(e){ if (!_e2n){ _e2n = new Map(); D.rows.forEach(r => { if (!_e2n.has(r[C.emp])) _e2n.set(r[C.emp], r[C.ename]); }); } return _e2n.get(e); }
+  // L1 team members who are on the dashboard but have NO row on day di (absent / not in that day's file):
+  // they still belong to the team, so they stay in 'L1 on ZERO Sale' (month-to-date) on that day.
+  let _AG = null;
+  function absentL1(di){
+    if (!_AG){
+      const ag = new Map(), has = new Map(), first = new Map();
+      D.rows.forEach(r => {
+        const e = r[C.emp], d = r[C.date], mo = D.maps.dates[d].slice(0,7);
+        let a = ag.get(e); if (!a){ a = {e, loc:r[C.loc], rm:r[C.rm], mgr:r[C.mgr], vint:r[C.vint], hist:[]}; ag.set(e, a); }
+        a.hist.push([d, r[C.desig]]);
+        let s = has.get(d); if (!s){ s = new Set(); has.set(d, s); } s.add(e);
+        const k = e+'|'+mo, f = first.get(k); if (f === undefined || d < f) first.set(k, d);
+      });
+      ag.forEach(a => a.hist.sort((x,y) => x[0]-y[0]));
+      _AG = {ag, has, first};
+    }
+    const mo = D.maps.dates[di].slice(0,7), out = [], hs = _AG.has.get(di) || new Set();
+    _AG.ag.forEach(a => {
+      if (hs.has(a.e)) return;
+      const f = _AG.first.get(a.e+'|'+mo); if (f === undefined || f > di) return;
+      let pick = a.hist[0][1]; for (const h of a.hist){ if (h[0] <= di) pick = h[1]; else break; }
+      if (pick === AI) out.push(a);
+    });
+    return out;
+  }
   function aggregate(S, cols, locSet, keyFn){
     const colSet = new Set(cols), res = new Map();
     D.rows.forEach(r => {
@@ -4342,6 +4367,22 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       } else if (present){
         c.p2++; c.tt2 += r[C.tt]; c.eff2 += r[C.eff];
       }
+    });
+    // absent L1 team members stay in 'L1 on ZERO Sale' (they have no sale month-to-date)
+    cols.forEach(di => {
+      const ds = D.maps.dates[di]; if (!zsOK(ds)) return;
+      absentL1(di).forEach(a => {
+        if (locSet && locSet.size && !locSet.has(a.loc)) return;
+        if (S.rm.size && !S.rm.has(a.rm)) return;
+        if (S.mgr && S.mgr.size && !S.mgr.has(a.mgr)) return;
+        if (S.vint.size && !S.vint.has(a.vint)) return;
+        if (cumMap(ds).get(a.e) > 0) return;
+        const pr = []; pr[C.loc]=a.loc; pr[C.rm]=a.rm; pr[C.mgr]=a.mgr; pr[C.vint]=a.vint; pr[C.desig]=AI;
+        const key = keyFn(pr);
+        let byD = res.get(key); if (!byD){ byD = new Map(); res.set(key, byD); }
+        let c = byD.get(di); if (!c){ c = E(); byD.set(di, c); }
+        c.zs++;
+      });
     });
     // Sale Done = ALL fresh sales entered in the location that day (any designation, Claimed Location of the Sales dump)
     if (D.lsales) cols.forEach(di => {
@@ -4393,7 +4434,7 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       case 'aeff': return c.pr ? c.eff/c.pr : null;
       case 'zvc': return c.n1 ? c.zvc : null;
       case 'zvcp': return c.pr ? c.zvc/c.pr*100 : null;
-      case 'zs': return (c.n1 && zsOK(ds)) ? c.zs : null;
+      case 'zs': return ((c.n1 || c.zs) && zsOK(ds)) ? c.zs : null;
       case 'sale': return ((c.n1 || c.sale) && saleOK(ds)) ? c.sale : null;
       case 'att2': return c.p2 ? c.tt2/c.p2 : null;
       case 'aeff2': return c.p2 ? c.eff2/c.p2 : null;
@@ -4452,6 +4493,18 @@ table.uv-t tr.tot td.f{background:#1e2340;color:#fff}
       a.vc += r[C.vc]; a.eff += r[C.eff];
       if (r[C.tt] >= 900){ a.pr++; a.tt += r[C.tt]; if (r[C.vc]===0) a.zvc++; }
       if (zsOK(ds)) a.zsBy.set(di, (a.zsBy.get(di)||0) + (cumMap(ds).get(e) > 0 ? 0 : 1));
+    });
+    cols.forEach(di => {
+      const ds = D.maps.dates[di]; if (!zsOK(ds) || isLow(ds)) return;
+      absentL1(di).forEach(g => {
+        if (locSet && locSet.size && !locSet.has(g.loc)) return;
+        if (S.rm.size && !S.rm.has(g.rm)) return;
+        if (S.mgr && S.mgr.size && !S.mgr.has(g.mgr)) return;
+        if (S.vint.size && !S.vint.has(g.vint)) return;
+        if (cumMap(ds).get(g.e) > 0) return;
+        const a = acc[g.vint] || (acc[g.vint] = {emps:new Set(), dates:new Set(), pr:0, vc:0, eff:0, tt:0, zvc:0, sale:0, sOK:false, zsBy:new Map()});
+        a.zsBy.set(di, (a.zsBy.get(di)||0) + 1);
+      });
     });
     if (D.lsales) cols.forEach(di => {
       const ds = D.maps.dates[di]; if (!saleOK(ds)) return;
